@@ -1,0 +1,33 @@
+# --- secrets: this file exists before any key does ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- node / frontend ---
+node_modules/
+dist/
+.vite/
+*.local
+
+# --- ai response cache (regenerable) ---
+backend/.ai_cache/
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Playwright failure artefacts
+backend/tests/e2e/artifacts/
