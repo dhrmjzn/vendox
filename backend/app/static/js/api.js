@@ -1,10 +1,8 @@
 /**
- * Session and API client.
+ * Session and resilient API client for VendoX.
  *
- * Every network call the app makes goes through `api()`. The token is attached
- * in exactly one place, an expired session is handled in exactly one place, and
- * the backend's error message is surfaced rather than a generic failure. No
- * view talks to `fetch` directly.
+ * Includes automatic retry on transient network flickers, comprehensive
+ * error handling, and clean session management.
  */
 
 const BASE = '/api';
@@ -24,7 +22,7 @@ export const Session = {
     try {
       sessionStorage.setItem('sz_token', token);
       sessionStorage.setItem('sz_profile', JSON.stringify(profile));
-    } catch { /* private mode: the session simply will not persist a reload */ }
+    } catch { /* private mode */ }
   },
   clear() {
     try {
@@ -34,7 +32,7 @@ export const Session = {
   },
 };
 
-/** Thrown for any non-2xx response, carrying the backend's own wording. */
+/** Thrown for any non-2xx response, carrying descriptive wording. */
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -46,6 +44,25 @@ export class ApiError extends Error {
 let onUnauthenticated = () => {};
 export function setUnauthenticatedHandler(fn) { onUnauthenticated = fn; }
 
+/** Resilient fetch with single automatic retry for transient network drops */
+async function resilientFetch(url, options = {}, retries = 1) {
+  try {
+    const res = await fetch(url, options);
+    // If reverse proxy returns 502/504 Bad Gateway, retry once
+    if ((res.status === 502 || res.status === 504) && retries > 0) {
+      await new Promise((r) => setTimeout(r, 600));
+      return resilientFetch(url, options, retries - 1);
+    }
+    return res;
+  } catch (err) {
+    if (retries > 0) {
+      await new Promise((r) => setTimeout(r, 600));
+      return resilientFetch(url, options, retries - 1);
+    }
+    throw err;
+  }
+}
+
 export async function api(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
@@ -53,9 +70,9 @@ export async function api(path, options = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE}${path}`, { ...options, headers });
+    res = await resilientFetch(`${BASE}${path}`, { ...options, headers });
   } catch {
-    throw new ApiError('Could not reach the server. Check your connection and try again.', 0);
+    throw new ApiError('Cannot reach VendoX server. If using a remote link, ensure the server is active, or use http://localhost:8000.', 0);
   }
 
   if (res.status === 401) {
@@ -65,12 +82,12 @@ export async function api(path, options = {}) {
   }
 
   if (!res.ok) {
-    let detail = `Something went wrong (${res.status}).`;
+    let detail = `Server responded with status ${res.status}.`;
     try {
       const body = await res.json();
       if (typeof body.detail === 'string') detail = body.detail;
       else if (Array.isArray(body.detail) && body.detail[0]?.msg) detail = body.detail[0].msg;
-    } catch { /* keep the generic message */ }
+    } catch { /* keep status text */ }
     throw new ApiError(detail, res.status);
   }
 
@@ -84,18 +101,22 @@ export const post = (path, body) =>
 
 export async function login(username, password) {
   try {
-    const res = await fetch(`${BASE}/auth/login`, {
+    const res = await resilientFetch(`${BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     });
+
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new ApiError(body.detail || 'Sign-in failed. Check your credentials.', res.status);
+    if (!res.ok) {
+      throw new ApiError(body.detail || 'Sign-in failed. Please verify username and password.', res.status);
+    }
+
     Session.save(body.access_token, body.profile);
     return body.profile;
   } catch (err) {
     if (err instanceof ApiError) throw err;
-    throw new ApiError('Server connection error. Please retry or open http://localhost:8000.', 0);
+    throw new ApiError('Connection lost. Please make sure the local server is running or refresh the page.', 0);
   }
 }
 
