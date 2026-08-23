@@ -83,15 +83,20 @@ export const post = (path, body) =>
   api(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 
 export async function login(username, password) {
-  const res = await fetch(`${BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(body.detail || 'Sign-in failed.', res.status);
-  Session.save(body.access_token, body.profile);
-  return body.profile;
+  try {
+    const res = await fetch(`${BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(body.detail || 'Sign-in failed. Check your credentials.', res.status);
+    Session.save(body.access_token, body.profile);
+    return body.profile;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    throw new ApiError('Server connection error. Please retry or open http://localhost:8000.', 0);
+  }
 }
 
 export function logout() {

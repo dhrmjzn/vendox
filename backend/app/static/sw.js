@@ -34,8 +34,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Let dynamic API requests go straight to the network
-  if (event.request.url.includes('/api/')) {
+  // Only handle GET requests for static assets; bypass SW entirely for POST/PUT/DELETE/API
+  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
     return;
   }
 
