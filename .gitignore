@@ -31,3 +31,8 @@ Thumbs.db
 
 # Playwright failure artefacts
 backend/tests/e2e/artifacts/
+
+# --- local dev tunnel scripts (not part of the deployed app) ---
+LIVE_URL.txt
+cloudflared.exe
+*.bak

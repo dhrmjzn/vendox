@@ -1,5 +1,5 @@
 // VendoX Service Worker for PWA App Shell
-const CACHE_NAME = 'vendox-v1.0.0';
+const CACHE_NAME = 'vendox-v1.1.0';
 const PRECACHE_URLS = [
   '/',
   '/static/css/app.css',
@@ -10,6 +10,9 @@ const PRECACHE_URLS = [
   '/static/js/i18n.js',
   '/static/js/map.js',
   '/static/icon.svg',
+  '/static/icon-192.png',
+  '/static/icon-512.png',
+  '/static/icon-180.png',
   '/static/manifest.json'
 ];
 

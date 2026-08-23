@@ -8,12 +8,26 @@ echo.
 cd /d "%~dp0backend"
 
 echo [1/3] Ensuring VendoX Local Core is active...
-start "VendoX Backend Core" /B "%~dp0.venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+curl -s -o nul -m 2 http://127.0.0.1:8000/health
+if %errorlevel% equ 0 (
+    echo       Already running on port 8000 - reusing it.
+) else (
+    start "VendoX Backend Core" /B "%~dp0.venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+    echo       Waiting for backend to come up...
+    for /l %%i in (1,1,30) do (
+        curl -s -o nul -m 1 http://127.0.0.1:8000/health && goto backend_ready
+        timeout /t 1 >nul
+    )
+    :backend_ready
+)
 
 echo [2/3] Ensuring Public Tunnel Supervisor is active...
-start "VendoX Tunnel Supervisor" /B "%~dp0.venv\Scripts\python.exe" "%~dp0tunnel_service.py"
-
-timeout /t 2 >nul
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_tunnel_running.ps1"
+if %errorlevel% equ 0 (
+    echo       Already running - reusing it.
+) else (
+    start "VendoX Tunnel Supervisor" /B "%~dp0.venv\Scripts\python.exe" "%~dp0tunnel_service.py"
+)
 
 echo [3/3] Launching VendoX in Dedicated Desktop App Window...
 if exist "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" (
