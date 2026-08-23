@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b19"/>
+      <stop offset="50%" stop-color="#0c1730"/>
+      <stop offset="100%" stop-color="#02050c"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe"/>
+      <stop offset="100%" stop-color="#4facfe"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Background Rounded App Tile -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="rgba(0, 242, 254, 0.35)" stroke-width="4"/>
+
+  <!-- Futuristic Geometric Circuit Lines -->
+  <circle cx="256" cy="256" r="170" fill="none" stroke="rgba(0, 242, 254, 0.15)" stroke-width="3" stroke-dasharray="10 8"/>
+  <circle cx="256" cy="256" r="130" fill="rgba(0, 242, 254, 0.04)" stroke="rgba(79, 172, 254, 0.25)" stroke-width="2"/>
+
+  <!-- Core Hexagon / VendoX Polygon -->
+  <polygon points="256,110 375,178 375,334 256,402 137,334 137,178" fill="none" stroke="url(#cyanGrad)" stroke-width="8" filter="url(#glow)"/>
+
+  <!-- Inner VX Monogram Brandmark -->
+  <path d="M 180 190 L 256 320 L 332 190" fill="none" stroke="url(#cyanGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 220 220 L 292 310" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+  <circle cx="256" cy="320" r="12" fill="url(#amberGrad)" filter="url(#glow)"/>
+  <circle cx="180" cy="190" r="8" fill="#00f2fe"/>
+  <circle cx="332" cy="190" r="8" fill="#00f2fe"/>
+</svg>

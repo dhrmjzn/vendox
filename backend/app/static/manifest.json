@@ -1,0 +1,36 @@
+{
+  "name": "VendoX — Civic Scenario & Fair Vending Platform",
+  "short_name": "VendoX",
+  "description": "AI-Powered Civic Scenario Planning, MILP Optimization & Fair Allocation Platform",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b19",
+  "theme_color": "#070b19",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "government", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Committee Console",
+      "short_name": "Console",
+      "description": "Open TVC Committee Scenario & Optimization Console",
+      "url": "/#/",
+      "icons": [{ "src": "/static/icon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "Vendor Portal",
+      "short_name": "Vendor",
+      "description": "Open Vendor Relocation & Preference Portal",
+      "url": "/#/",
+      "icons": [{ "src": "/static/icon.svg", "sizes": "192x192" }]
+    }
+  ]
+}

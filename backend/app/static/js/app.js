@@ -36,6 +36,30 @@ const VENDOR_NAV = [
   { path: '/notices', label: 'notices' },
 ];
 
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.querySelectorAll('.pwa-install-btn').forEach((btn) => {
+    btn.style.display = 'inline-flex';
+  });
+});
+
+async function promptAppInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      document.querySelectorAll('.pwa-install-btn').forEach((btn) => {
+        btn.style.display = 'none';
+      });
+    }
+    deferredInstallPrompt = null;
+  } else {
+    alert('To install VendoX as an app:\n\n• On Android / Chrome: Tap browser menu (⋮) -> "Install App" or "Add to Home screen"\n• On iOS / Safari: Tap Share (⎋) -> "Add to Home Screen"');
+  }
+}
+
 /* ------------------------------------------------------------------ login */
 
 function loginScreen(message = '') {
@@ -66,14 +90,18 @@ function loginScreen(message = '') {
           </button>
 
           <div class="demo-accounts">
-            <div class="tiny muted strong" style="margin-bottom:8px;letter-spacing:0.06em;">SYNTHETIC DEMO CREDENTIALS</div>
-            <div class="row">
-              <button type="button" class="btn btn-sm btn-outline" data-fill="committee">Committee</button>
-              <button type="button" class="btn btn-sm btn-outline" data-fill="v-101">Vendor V-101</button>
-              <button type="button" class="btn btn-sm btn-outline" data-fill="v-102">Vendor V-102</button>
+            <div class="tiny muted strong" style="margin-bottom:8px;letter-spacing:0.06em;">⚡ ONE-TAP DEMO ACCESS</div>
+            <div class="row" style="gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" data-quick-user="committee" style="flex:1;">🏛️ Committee Officer</button>
+              <button type="button" class="btn btn-sm btn-outline" data-quick-user="v-101" style="flex:1;">🛒 Vendor (Priya)</button>
             </div>
-            <p class="tiny muted" style="margin:10px 0 0">
-              Password <code>demo1234</code>. All data in this VendoX prototype is synthetic.</p>
+            <div style="margin-top:14px; text-align:center;">
+              <button type="button" class="btn btn-sm btn-secondary pwa-install-btn" id="login-install-btn" style="display:${deferredInstallPrompt ? 'inline-flex' : 'none'}; width:100%;">
+                📲 Install VendoX Native App
+              </button>
+            </div>
+            <p class="tiny muted" style="margin:10px 0 0; text-align:center;">
+              Password <code>demo1234</code>. Data in this VendoX instance is synthetic Chennai market data.</p>
           </div>
         </form>
       </div>
@@ -82,11 +110,29 @@ function loginScreen(message = '') {
   const form = document.getElementById('login-form');
   const error = document.getElementById('login-error');
 
-  document.querySelectorAll('[data-fill]').forEach((btn) => {
-    btn.onclick = () => {
-      document.getElementById('username').value = btn.dataset.fill;
+  const installBtn = document.getElementById('login-install-btn');
+  if (installBtn) {
+    installBtn.onclick = promptAppInstall;
+  }
+
+  document.querySelectorAll('[data-quick-user]').forEach((btn) => {
+    btn.onclick = async () => {
+      const u = btn.dataset.quickUser;
+      document.getElementById('username').value = u;
       document.getElementById('password').value = 'demo1234';
-      document.getElementById('password').focus();
+      const submit = document.getElementById('login-submit');
+      submit.disabled = true;
+      submit.textContent = 'Entering VendoX…';
+      error.classList.add('sr-only');
+      try {
+        await login(u, 'demo1234');
+        boot();
+      } catch (err) {
+        error.textContent = err.message;
+        error.classList.remove('sr-only');
+        submit.disabled = false;
+        submit.textContent = 'Sign in to VendoX ➔';
+      }
     };
   });
 
@@ -143,6 +189,9 @@ function shell(profile) {
         </div>` : ''}
 
         <div class="spacer"></div>
+        <button class="btn btn-sm btn-secondary pwa-install-btn" id="shell-install-btn" style="display:${deferredInstallPrompt ? 'inline-flex' : 'none'}; margin-right:8px;">
+          📲 Install App
+        </button>
         <span class="badge badge-accent hide-sm">${esc(
           isCommittee ? profile.full_name : `${profile.vendor_code} · ${profile.full_name}`)}</span>
         <button class="btn btn-sm btn-outline" id="sign-out">
@@ -167,6 +216,8 @@ function shell(profile) {
     </div>`;
 
   document.getElementById('sign-out').onclick = logout;
+  const shellInstall = document.getElementById('shell-install-btn');
+  if (shellInstall) shellInstall.onclick = promptAppInstall;
 
   const sidenav = document.getElementById('sidenav');
   const toggle = document.getElementById('nav-toggle');
