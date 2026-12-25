@@ -12,6 +12,7 @@ const routes = [];
 let outlet = null;
 let onNavigate = () => {};
 let currentCleanup = null;
+let navigationId = 0;
 
 /** @param {string} pattern e.g. '/scenarios/:id' */
 export function route(pattern, view, opts = {}) {
@@ -51,6 +52,7 @@ function match(path) {
 
 export async function render() {
   if (!outlet) return;
+  const id = ++navigationId;
   const path = currentPath();
   const found = match(path);
 
@@ -66,6 +68,8 @@ export async function render() {
   outlet.innerHTML = loading();
   try {
     const result = await found.view(found.params, outlet);
+    // A later navigation owns the outlet, including its mount and cleanup.
+    if (id !== navigationId) return;
     if (typeof result === 'string') outlet.innerHTML = result;
     else if (result && typeof result === 'object') {
       outlet.innerHTML = result.html ?? '';
@@ -74,6 +78,7 @@ export async function render() {
     outlet.scrollTop = 0;
     window.scrollTo({ top: 0 });
   } catch (err) {
+    if (id !== navigationId) return;
     outlet.innerHTML = errorState(err, 'onclick="location.reload()"');
   }
 }
